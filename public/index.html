@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chinchón Online - Naipes Españoles y Bots</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-box">
+      <div class="auth-emblema">🃏 ⚔️ 🏆 🌿</div>
+      <h1>Chinchón Criollo Online</h1>
+      <p>Ingresá con tu cuenta o creá una nueva para jugar al Chinchón</p>
+      <input type="text" id="auth-usuario" placeholder="Nombre de usuario">
+      <input type="password" id="auth-clave" placeholder="Contraseña">
+      <input type="text" id="auth-sala" placeholder="Nombre de sala (ej: mesa1)" value="mesa1">
+
+      <select id="auth-modo" class="select-modo">
+        <option value="2">Modo: 2 Jugadores (1 vs 1)</option>
+        <option value="4">Modo: 4 Jugadores (2 vs 2 / Libre)</option>
+      </select>
+
+      <select id="auth-limite" class="select-modo">
+        <option value="100" selected>Partida a 100 Puntos</option>
+        <option value="150">Partida a 150 Puntos</option>
+      </select>
+
+      <div class="auth-buttons">
+        <button onclick="autenticar('login')">Entrar a la Mesa</button>
+        <button class="btn-sec" onclick="autenticar('registro')">Registrarse</button>
+      </div>
+      <div id="auth-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE JUEGO -->
+  <div id="game-screen" class="game-layout hidden">
+    <div class="mesa">
+      <div class="mesa-header">
+        <div class="info-sala">
+          <span>Sala: <strong id="lbl-sala"></strong></span>
+          <span class="separador">•</span>
+          <span>Jugador: <strong id="lbl-usuario"></strong></span>
+        </div>
+        <div id="lista-jugadores" class="lista-jugadores">Esperando jugadores...</div>
+        <div class="controles-bots">
+          <button class="btn-bot" onclick="agregarBot()">+ Bot</button>
+          <button class="btn-bot-del" onclick="quitarBots()">Quitar Bots</button>
+        </div>
+      </div>
+
+      <!-- TAPETE DE PAÑO VERDE CON MAZO Y POZO CENTRAL -->
+      <div class="tapete">
+        <div class="tapete-marco-interno"></div>
+
+        <div class="pilas-centrales">
+          <div id="pila-mazo" class="pila-central" onclick="robarCarta('mazo')" title="Robar carta del mazo">
+            <div class="dorso-carta">🃏</div>
+            <span class="etiqueta-pila">Mazo (<strong id="mazo-contador">0</strong>)</span>
+          </div>
+
+          <div id="pila-pozo" class="pila-central pozo-central-box" onclick="robarCarta('pozo')" title="Levantar carta superior del pozo">
+            <div id="pozo-pila-visual" class="pozo-pila-visual">
+              <div id="pozo-vacio-placeholder" class="pozo-vacio">Pozo</div>
+              <div id="pozo-cartas-apiladas" class="pozo-cartas-apiladas"></div>
+              <div id="pozo-temporizador" class="pozo-temporizador hidden">4s</div>
+            </div>
+            <span class="etiqueta-pila">Pozo (<strong id="pozo-contador">0</strong>)</span>
+          </div>
+        </div>
+
+        <div id="cantos-container" class="cantos-container"></div>
+        <div id="turno-indicador" class="turno-indicador">Presioná "Repartir Cartas" para comenzar</div>
+      </div>
+
+      <!-- ZONA DEL JUGADOR -->
+      <div class="zona-jugador">
+        <div class="panel-envido-bar">
+          <div class="badge-mi-envido">
+            Puntos sueltos: <strong id="mi-puntos-sueltos">--</strong>
+          </div>
+          <div class="botones-envido-extra">
+            <button class="btn-envido-cantar" onclick="ordenarMano('num')">Ordenar N°</button>
+            <button class="btn-envido-resolver" onclick="ordenarMano('palo')">Ordenar Palo</button>
+          </div>
+          <div class="acciones">
+            <button class="btn-repartir" onclick="repartirCartas()">Repartir Cartas</button>
+            <button class="btn-quiero" onclick="cerrarRonda()">Cerrar / Chinchón</button>
+            <button class="btn-noquiero" onclick="descartarSeleccionada()">Descartar</button>
+          </div>
+        </div>
+
+        <div id="mis-cartas" class="mis-cartas"></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR TABLERO DE PUNTOS CHINCHÓN + VOZ + CHAT -->
+    <div class="sidebar">
+      <div class="anotador-fosforos" id="marcador">
+        <div class="anotador-top">
+          <span class="anotador-meta" id="lbl-limite-puntos">LÍMITE 100 PTS</span>
+        </div>
+        <div id="tabla-puntos-chinchon" class="tabla-puntos-chinchon"></div>
+      </div>
+
+      <div class="voz-panel">
+        <button id="btn-voz" class="btn-voz-off" onclick="toggleVoz()">🔇 Activar Micrófono</button>
+        <span id="voz-estado" class="voz-estado">Voz desconectada</span>
+        <audio id="audio-remoto" autoplay></audio>
+      </div>
+
+      <div id="chat-mensajes" class="chat-mensajes"></div>
+
+      <form class="chat-form" onsubmit="enviarChat(event)">
+        <input type="text" id="chat-input" placeholder="Escribí un mensaje...">
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
